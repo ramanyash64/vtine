@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Valentine Moment 💕</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;700&display=swap');
+
+        :root {
+            --bg-pink: #ffeef2;
+            --accent-pink: #ff85a2;
+            --dark-pink: #d63384;
+            --card-bg: rgba(255, 255, 255, 0.95);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #ffeef2 0%, #ffe0e9 100%);
+            color: var(--dark-pink);
+            overflow-x: hidden;
+            text-align: center;
+            min-height: 100vh;
+        }
+
+        /* --- Page Transitions --- */
+        .page {
+            display: none;
+            min-height: 100vh;
+            padding: 40px 20px;
+            animation: fadeIn 0.8s ease;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .page.active {
+            display: flex;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Global Elements --- */
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 15px 40px rgba(214, 51, 132, 0.15);
+            border: 2px solid white;
+            margin: 20px auto;
+            backdrop-filter: blur(10px);
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, var(--accent-pink) 0%, var(--dark-pink) 100%);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 700;
+            margin-top: 25px;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 133, 162, 0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 133, 162, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3.5rem;
+            margin: 20px 0;
+            background: linear-gradient(135deg, var(--accent-pink), var(--dark-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* --- PAGE 1: LOADING --- */
+        #loading-screen {
+            background: linear-gradient(135deg, #ffeef2 0%, #ffe0e9 100%);
+        }
+        
+        .loader-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .heart-loader {
+            font-size: 80px;
+            animation: heartbeat 1.2s infinite;
+        }
+        
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.2); }
+            50% { transform: scale(1); }
+        }
+        
+        .loading-text {
+            font-size: 1.5rem;
+            color: var(--dark-pink);
+            font-weight: 600;
+        }
+        
+        .loading-subtext {
+            font-size: 1rem;
+            color: var(--accent-pink);
+        }
+
+        /* --- PAGE 2: INTRO --- */
+        .intro-text {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            margin: 15px 0;
+        }
+
+        /* --- PAGE 3: NOTE --- */
+        .note-content {
+            font-style: italic;
+            font-size: 1.1rem;
+            line-height: 1.9;
+            color: #666;
+            margin: 15px 0;
+        }
+
+        /* --- PAGE 4: MEMORY GAME --- */
+        .game-container {
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin: 30px auto;
+            max-width: 380px;
+        }
+        
+        .tile {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #ffb6c1 0%, #ff85a2 100%);
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            position: relative;
+            transform-style: preserve-3d;
+        }
+        
+        .tile::before {
+            content: '💝';
+            position: absolute;
+            font-size: 2rem;
+            backface-visibility: hidden;
+        }
+        
+        .tile .emoji {
+            opacity: 0;
+            transform: rotateY(180deg);
+            backface-visibility: hidden;
+        }
+        
+        .tile.flipped {
+            background: white;
+            transform: rotateY(180deg);
+        }
+        
+        .tile.flipped .emoji {
+            opacity: 1;
+        }
+        
+        .tile.matched {
+            background: #d4edda;
+            cursor: default;
+            animation: match 0.5s ease;
+        }
+        
+        @keyframes match {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .tile:hover:not(.matched) {
+            transform: scale(1.05);
+        }
+        
+        .game-stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        
+        .stat {
+            background: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        /* --- PAGE 5: PHOTOS --- */
+        .photo-section {
+            width: 100%;
+            overflow: hidden;
+        }
+        
+        .photo-stack {
+            display: flex;
+            gap: 30px;
+            padding: 30px 20px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .photo-stack::-webkit-scrollbar {
+            height: 8px;
+        }
+        
+        .photo-stack::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+        }
+        
+        .photo-stack::-webkit-scrollbar-thumb {
+            background: var(--accent-pink);
+            border-radius: 10px;
+        }
+        
+        .polaroid {
+            background: white;
+            padding: 15px 15px 45px 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            flex-shrink: 0;
+            width: 240px;
+            scroll-snap-align: center;
+            transition: transform 0.3s ease;
+        }
+        
+        .polaroid:nth-child(1) { transform: rotate(-5deg); }
+        .polaroid:nth-child(2) { transform: rotate(3deg); }
+        .polaroid:nth-child(3) { transform: rotate(-3deg); }
+        
+        .polaroid:hover {
+            transform: rotate(0deg) scale(1.05) !important;
+            z-index: 10;
+        }
+        
+        .polaroid img {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+        
+        .polaroid p {
+            margin-top: 12px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.4rem;
+            color: var(--dark-pink);
+            text-align: center;
+        }
+
+        /* --- PAGE 6: WHY YOU MATTER --- */
+        .reason-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+            max-width: 500px;
+        }
+        
+        .reason-box {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            border-bottom: 4px solid var(--accent-pink);
+            transition: all 0.3s ease;
+        }
+        
+        .reason-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+        }
+        
+        .reason-box strong {
+            display: block;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            color: var(--dark-pink);
+        }
+        
+        .final-message {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            margin-top: 20px;
+        }
+
+        /* --- BACKGROUND PETALS --- */
+        .petal {
+            position: fixed;
+            background: #ffb7c5;
+            border-radius: 150% 0 150% 0;
+            z-index: -1;
+            opacity: 0.6;
+            animation: fall 12s linear infinite;
+        }
+        
+        @keyframes fall {
+            to {
+                transform: translate(100px, 100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* --- Responsive Design --- */
+        @media (max-width: 480px) {
+            h1 { font-size: 2.5rem; }
+            .game-grid { gap: 8px; max-width: 320px; }
+            .tile { font-size: 1.5rem; }
+            .polaroid { width: 180px; }
+            .polaroid img { height: 180px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="petals"></div>
+
+    <!-- LOADING SCREEN -->
+    <div id="loading-screen" class="page active">
+        <div class="loader-container">
+            <div class="heart-loader">💕</div>
+            <h2 class="loading-text">A Valentine Moment</h2>
+            <p class="loading-subtext">is being prepared for you...</p>
+        </div>
+    </div>
+
+    <!-- PAGE 1: INTRO -->
+    <div id="page1" class="page">
+        <h1>Hey You 💕</h1>
+        <div class="card">
+            <p class="intro-text">I made something special for you...</p>
+            <p class="intro-text">A little reminder of what this day feels like with you.</p>
+            <button class="btn" onclick="showPage('page2')">Open This 💝</button>
+        </div>
+    </div>
+
+    <!-- PAGE 2: NOTE -->
+    <div id="page2" class="page">
+        <h1>A Valentine Note</h1>
+        <div class="card">
+            <p class="note-content">"I wanted to do something special today, simply because you matter to me..."</p>
+            <p class="intro-text">Valentine's Day isn't about grand gestures—it's about choosing someone again and again, even in the quiet moments.</p>
+            <button class="btn" onclick="showPage('page3')">Keep Going ➔</button>
+        </div>
+    </div>
+
+    <!-- PAGE 3: PHOTOS -->
+    <div id="page3" class="page">
+        <h1>A Few Things For My Princess</h1>
+        <div class="photo-section">
+            <div class="photo-stack">
+                <div class="polaroid">
+                    <img src="https://i.pinimg.com/originals/f8/94/e5/f894e5005159b71c64f647953b80a8a9.jpg" alt="Us">
+                    <p>Us? 💕</p>
+                </div>
+                <div class="polaroid">
+                    <img src="https://welovecatsandkittens.com/wp-content/uploads/2015/05/spring-10.jpg" alt="Flowers">
+                    <p>I brought flowers 🌹</p>
+                </div>
+                <div class="polaroid">
+                    <img src="https://static1.cbrimages.com/wordpress/wp-content/uploads/2022/04/sukuna-rips-out-yujis-heart-jujutsu-kaisen.jpg" alt="My heart">
+                    <p>Have my heart ✨</p>
+                </div>
+            </div>
+        </div>
+        <button class="btn" onclick="showPage('page4')">Next ➔</button>
+    </div>
+
+    <!-- PAGE 4: MEMORY GAME -->
+    <div id="page4" class="page">
+        <h1>Let's Play A Game Before Your Final Surprise</h1>
+        <div class="game-container">
+            <div class="game-stats">
+                <div class="stat">Moves: <span id="moves">0</span></div>
+                <div class="stat">Matches: <span id="matches">0</span>/6</div>
+            </div>
+            <div class="game-grid" id="grid"></div>
+            <button class="btn" id="nextBtn" onclick="showPage('page5')" style="display: none;">You Won! Continue ➔</button>
+        </div>
+    </div>
+
+    <!-- PAGE 5: WHY YOU MATTER -->
+    <div id="page5" class="page">
+        <h1>Why You Matter</h1>
+        <div class="card" style="max-width: 600px;">
+            <div class="reason-grid">
+                <div class="reason-box">
+                    <strong>💖 Genuine Heart</strong>
+                    You care in real ways
+                </div>
+                <div class="reason-box">
+                    <strong>🌸 Calm Presence</strong>
+                    Being with you is peaceful
+                </div>
+                <div class="reason-box">
+                    <strong>✨ Kind Nature</strong>
+                    Kindness comes naturally
+                </div>
+                <div class="reason-box">
+                    <strong>💫 You Listen</strong>
+                    You remember things
+                </div>
+            </div>
+            <h1 style="font-size: 2.5rem; margin-top: 30px;">Final Love Letter</h1>
+            <p class="final-message">This wasn't about perfection, just honesty. I'm glad this moment exists. Thank you for being you. 💕</p>
+        </div>
+    </div>
+
+    <script>
+        // NAVIGATION
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(id === 'page4') setupGame();
+        }
+
+        // LOADER TIMEOUT
+        setTimeout(() => showPage('page1'), 3000);
+
+        // BACKGROUND PETALS
+        function createPetal() {
+            const p = document.createElement('div');
+            p.className = 'petal';
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.top = -20 + 'px';
+            const size = Math.random() * 15 + 10;
+            p.style.width = size + 'px';
+            p.style.height = size + 'px';
+            p.style.animationDuration = (Math.random() * 5 + 8) + 's';
+            p.style.animationDelay = Math.random() * 2 + 's';
+            document.getElementById('petals').appendChild(p);
+            setTimeout(() => p.remove(), 15000);
+        }
+        setInterval(createPetal, 400);
+
+        // MEMORY GAME
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let moves = 0;
+        let canFlip = true;
+
+        function setupGame() {
+            const emojis = ['🌹', '🌹', '💖', '💖', '🌙', '🌙', '✨', '✨', '💐', '💐', '🦋', '🦋'];
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '';
+            flippedCards = [];
+            matchedPairs = 0;
+            moves = 0;
+            canFlip = true;
+            document.getElementById('moves').textContent = '0';
+            document.getElementById('matches').textContent = '0';
+            document.getElementById('nextBtn').style.display = 'none';
+            
+            // Shuffle emojis
+            const shuffled = emojis.sort(() => Math.random() - 0.5);
+            
+            shuffled.forEach((emoji, index) => {
+                const tile = document.createElement('div');
+                tile.className = 'tile';
+                tile.dataset.emoji = emoji;
+                tile.dataset.index = index;
+                
+                const emojiSpan = document.createElement('span');
+                emojiSpan.className = 'emoji';
+                emojiSpan.textContent = emoji;
+                tile.appendChild(emojiSpan);
+                
+                tile.onclick = () => flipCard(tile);
+                grid.appendChild(tile);
+            });
+        }
+
+        function flipCard(tile) {
+            if (!canFlip || tile.classList.contains('flipped') || tile.classList.contains('matched')) {
+                return;
+            }
+            
+            tile.classList.add('flipped');
+            flippedCards.push(tile);
+            
+            if (flippedCards.length === 2) {
+                canFlip = false;
+                moves++;
+                document.getElementById('moves').textContent = moves;
+                
+                const [card1, card2] = flippedCards;
+                
+                if (card1.dataset.emoji === card2.dataset.emoji) {
+                    // Match found
+                    setTimeout(() => {
+                        card1.classList.add('matched');
+                        card2.classList.add('matched');
+                        matchedPairs++;
+                        document.getElementById('matches').textContent = matchedPairs;
+                        flippedCards = [];
+                        canFlip = true;
+                        
+                        // Check if game is won
+                        if (matchedPairs === 6) {
+                            setTimeout(() => {
+                                document.getElementById('nextBtn').style.display = 'inline-block';
+                                alert('🎉 Congratulations! You won! 💕');
+                            }, 500);
+                        }
+                    }, 500);
+                } else {
+                    // No match
+                    setTimeout(() => {
+                        card1.classList.remove('flipped');
+                        card2.classList.remove('flipped');
+                        flippedCards = [];
+                        canFlip = true;
+                    }, 1000);
+                }
+            }
+        }
+
+        // Initialize petals on load
+        for (let i = 0; i < 8; i++) {
+            setTimeout(createPetal, i * 200);
+        }
+    </script>
+</body>
+</html>
