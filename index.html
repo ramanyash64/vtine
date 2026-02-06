@@ -81,6 +81,24 @@
             transform: translateY(0);
         }
         
+        .button-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-yes {
+            background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+            min-width: 120px;
+        }
+        
+        .btn-no {
+            background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
+            min-width: 120px;
+        }
+        
         h1 {
             font-family: 'Dancing Script', cursive;
             font-size: 3.5rem;
@@ -363,28 +381,40 @@
         </div>
     </div>
 
-    <!-- PAGE 1: INTRO -->
+    <!-- PAGE 1: WILL YOU BE MY VALENTINE -->
     <div id="page1" class="page">
+        <h1>Will You Be My Valentine?</h1>
+        <div class="card" id="valentine-question">
+            <p class="intro-text">I have something special to show you... but first:</p>
+            <div class="button-group">
+                <button class="btn btn-yes" onclick="handleYes()">Yes 💕</button>
+                <button class="btn btn-no" onclick="handleNo()">No</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 2: INTRO -->
+    <div id="page2" class="page">
         <h1>Hey You 💕</h1>
         <div class="card">
             <p class="intro-text">I made something special for you...</p>
             <p class="intro-text">A little reminder of what this day feels like with you.</p>
-            <button class="btn" onclick="showPage('page2')">Open This 💝</button>
+            <button class="btn" onclick="showPage('page3')">Open This 💝</button>
         </div>
     </div>
 
     <!-- PAGE 2: NOTE -->
-    <div id="page2" class="page">
+    <div id="page3" class="page">
         <h1>A Valentine Note</h1>
         <div class="card">
             <p class="note-content">"I wanted to do something special today, simply because you matter to me..."</p>
             <p class="intro-text">Valentine's Day isn't about grand gestures—it's about choosing someone again and again, even in the quiet moments.</p>
-            <button class="btn" onclick="showPage('page3')">Keep Going ➔</button>
+            <button class="btn" onclick="showPage('page4')">Keep Going ➔</button>
         </div>
     </div>
 
     <!-- PAGE 3: PHOTOS -->
-    <div id="page3" class="page">
+    <div id="page4" class="page">
         <h1>A Few Things For My Princess</h1>
         <div class="photo-section">
             <div class="photo-stack">
@@ -402,11 +432,11 @@
                 </div>
             </div>
         </div>
-        <button class="btn" onclick="showPage('page4')">Next ➔</button>
+        <button class="btn" onclick="showPage('page5')">Next ➔</button>
     </div>
 
     <!-- PAGE 4: MEMORY GAME -->
-    <div id="page4" class="page">
+    <div id="page5" class="page">
         <h1>Let's Play A Game Before Your Final Surprise</h1>
         <div class="game-container">
             <div class="game-stats">
@@ -414,12 +444,12 @@
                 <div class="stat">Matches: <span id="matches">0</span>/6</div>
             </div>
             <div class="game-grid" id="grid"></div>
-            <button class="btn" id="nextBtn" onclick="showPage('page5')" style="display: none;">You Won! Continue ➔</button>
+            <button class="btn" id="nextBtn" onclick="showPage('page6')" style="display: none;">You Won! Continue ➔</button>
         </div>
     </div>
 
     <!-- PAGE 5: WHY YOU MATTER -->
-    <div id="page5" class="page">
+    <div id="page6" class="page">
         <h1>Why You Matter</h1>
         <div class="card" style="max-width: 600px;">
             <div class="reason-grid">
@@ -446,11 +476,76 @@
     </div>
 
     <script>
+        let noClickCount = 0;
+
+        // YES/NO LOGIC
+        function handleYes() {
+            showPage('page2');
+        }
+
+        function handleNo() {
+            noClickCount++;
+            const card = document.getElementById('valentine-question');
+            
+            if (noClickCount === 1) {
+                // First "No" - Ask "Are you sure?"
+                card.innerHTML = `
+                    <p class="intro-text">Are you sure? 🥺</p>
+                    <div class="button-group">
+                        <button class="btn btn-yes" onclick="handleYes()">Yes, I'm sure 💕</button>
+                        <button class="btn btn-no" onclick="handleSecondNo()">No, take me back</button>
+                    </div>
+                `;
+            }
+        }
+
+        function handleSecondNo() {
+            // They clicked "No, take me back" - reset to original
+            noClickCount = 0;
+            const card = document.getElementById('valentine-question');
+            card.innerHTML = `
+                <p class="intro-text">I have something special to show you... but first:</p>
+                <div class="button-group">
+                    <button class="btn btn-yes" onclick="handleYes()">Yes 💕</button>
+                    <button class="btn btn-no" onclick="handleNo()">No</button>
+                </div>
+            `;
+        }
+
+        function handleSecondYes() {
+            // If they said "Yes, I'm sure" on the confirmation
+            const card = document.getElementById('valentine-question');
+            card.innerHTML = `
+                <p class="intro-text">I guess you tapped the wrong button again 😏</p>
+                <p class="intro-text">Let me make it easy for you...</p>
+                <div class="button-group">
+                    <button class="btn btn-yes" onclick="handleYes()">Yes 💕</button>
+                    <button class="btn btn-yes" onclick="handleYes()">Yes 💕</button>
+                </div>
+            `;
+        }
+
+        // Update handleNo to use the new logic
+        function handleNo() {
+            noClickCount++;
+            const card = document.getElementById('valentine-question');
+            
+            if (noClickCount === 1) {
+                card.innerHTML = `
+                    <p class="intro-text">Are you sure? 🥺</p>
+                    <div class="button-group">
+                        <button class="btn btn-yes" onclick="handleSecondYes()">Yes, I'm sure</button>
+                        <button class="btn btn-no" onclick="handleSecondNo()">No, take me back</button>
+                    </div>
+                `;
+            }
+        }
+
         // NAVIGATION
         function showPage(id) {
             document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
             document.getElementById(id).classList.add('active');
-            if(id === 'page4') setupGame();
+            if(id === 'page5') setupGame();
         }
 
         // LOADER TIMEOUT
